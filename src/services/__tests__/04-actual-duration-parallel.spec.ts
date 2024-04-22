@@ -1,8 +1,8 @@
-import { PlanService } from '@/services/plan-service';
-import { IPlan } from '@/iplan';
+import { PlanService } from "@/services/plan-service"
+import type { IPlan, IPlanContent } from "@/interfaces"
 
-describe('PlanService', () => {
-  const planService = new PlanService();
+describe("PlanService", () => {
+  const planService = new PlanService()
   // tslint:disable:max-line-length
   const source = `
 [
@@ -77,12 +77,14 @@ describe('PlanService', () => {
     "Execution Time": 4225.445
   }
 ]
-`;
-  const r: any = planService.fromSource(source);
-  const plan: IPlan = planService.createPlan('', r, '');
-  it('doesn\'t not multiply by number of loops', () => {
-    expect(plan.content.Plan.Plans[0].Plans[0]['*Duration (exclusive)']).toEqual(400.681);
-    expect(plan.content.Plan.Plans[0]['*Duration (exclusive)']).toEqual(2020.558 - 400.681);
-  });
-});
-
+`
+  const r = planService.fromSource(source) as IPlanContent
+  const plan: IPlan = planService.createPlan("", r, "")
+  it("doesn't not multiply by number of loops", () => {
+    const root = plan.content.Plan
+    root &&
+      expect(root.Plans[0].Plans[0]["*Duration (exclusive)"]).toEqual(400.681)
+    root &&
+      expect(root.Plans[0]["*Duration (exclusive)"]).toEqual(2020.558 - 400.681)
+  })
+})

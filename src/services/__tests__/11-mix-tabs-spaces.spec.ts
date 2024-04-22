@@ -1,8 +1,9 @@
-import { PlanService } from '@/services/plan-service';
+import { PlanService } from "@/services/plan-service"
+import type { IPlanContent } from "@/interfaces"
 
-describe('PlanService', () => {
-  test('correctly handles oneline JSON', () => {
-    const planService = new PlanService();
+describe("PlanService", () => {
+  test("correctly handles oneline JSON", () => {
+    const planService = new PlanService()
 
     // In this plan there's a mix of spaces and tabs
 
@@ -31,9 +32,9 @@ Hash Join  (cost=17116.79..44169.26 rows=4827 width=25)
            	->  Seq Scan on country  (cost=0.00..4.57 rows=257 width=15)
            	->  Hash  (cost=0.02..0.02 rows=1 width=4)
                  	->  CTE Scan on artist_count  (cost=0.00..0.02 rows=1 width=4)
-`;
-    const plan: any = planService.fromText(source);
-    expect(plan.Plan.Plans.length).toEqual(3);
-    expect(plan.Plan.Plans[0]['Subplan Name']).toEqual('CTE artist_count');
-  });
-});
+`
+    const plan = planService.fromText(source) as IPlanContent
+    expect(plan.Plan?.Plans?.length).toEqual(3)
+    expect(plan.Plan?.Plans?.[0]["Subplan Name"]).toEqual("CTE artist_count")
+  })
+})

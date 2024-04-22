@@ -1,9 +1,9 @@
-import { PlanService } from '@/services/plan-service';
-import { IPlan } from '@/iplan';
+import { PlanService } from "@/services/plan-service"
+import type { IPlanContent } from "@/interfaces"
 
-describe('PlanService', () => {
-  test('Actual durations are correct', () => {
-    const planService = new PlanService();
+describe("PlanService", () => {
+  test("Query text is correctly parsed", () => {
+    const planService = new PlanService()
     const source = `
   Query Text: SELECT count(*)
               FROM pg_class, pg_index
@@ -16,13 +16,13 @@ describe('PlanService', () => {
                 Buckets: 1024  Batches: 1  Memory Usage: 4kB
                 ->  Seq Scan on pg_index  (cost=0.00..3.02 rows=92 width=4) (actual time=0.008..3.187 rows=92 loops=1)
                       Filter: indisunique
-`;
-    const r: any = planService.fromSource(source);
-    expect(r['Query Text']).toContain('WHERE oid = indrelid AND indisunique');
-  });
+`
+    const r = planService.fromSource(source) as IPlanContent
+    expect(r["Query Text"]).toContain("WHERE oid = indrelid AND indisunique")
+  })
 
-  test('Query text is not read after first node', () => {
-    const planService = new PlanService();
+  test("Query text is not read after first node", () => {
+    const planService = new PlanService()
     const source = `
         Query Text: SELECT count(*)
                    FROM pg_class;
@@ -34,9 +34,9 @@ describe('PlanService', () => {
                 Heap Fetches: 0
                 Buffers: shared hit=6
         Settings: work_mem = '100kB'
-`;
-    const r: any = planService.fromSource(source);
-    expect(r['Query Text']).toContain('FROM pg_class');
-    expect(r.Settings).toMatchObject({work_mem: '100kB'});
-  });
-});
+`
+    const r = planService.fromSource(source) as IPlanContent
+    expect(r["Query Text"]).toContain("FROM pg_class")
+    expect(r.Settings).toMatchObject({ work_mem: "100kB" })
+  })
+})

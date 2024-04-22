@@ -1,30 +1,62 @@
-# pev2
+PEV2: A VueJS component to show a graphical vizualization of a PostgreSQL execution
+plan.
 
-A VueJS component to show a graphical vizualization of a PostgreSQL execution plan.
-
-## Usage
+# Usage
 
 To use the explain vizualizer you can choose one of the following options:
 
-### Dalibo service (recommended)
+## Dalibo service (recommended)
 
 [explain.dalibo.com](https://explain.dalibo.com)
 
 This service is provided by `Dalibo` and can help you to share your plans with
 colleagues or customers.
 
-### Portable (on a USB stick)
+## All-in-one local (no installation, no network)
 
-PEV2 can be run locally.
+PEV2 can be run locally without any external internet resource.
 
-Simply download [pev2.tar.gz](https://github.com/dalibo/pev2/releases/latest),
-extract the archive and open `index.html` in your favorite internet browser.
+Simply download
+[index.html](https://www.github.com/dalibo/pev2/releases/latest/download/index.html),
+open it in your favorite internet browser.
 
-### Local installation using docker
+## Integrated in a web application
 
-See [CONTRIBUTING](https://github.com/dalibo/pev2/blob/master/CONTRIBUTING.md).
+### Without building tools
 
-### Integrated in a web application
+```html
+<script src="https://unpkg.com/vue@3.2.45/dist/vue.global.prod.js"></script>
+<script src="https://unpkg.com/pev2/dist/pev2.umd.js"></script>
+<link
+  href="https://unpkg.com/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="https://unpkg.com/pev2/dist/style.css" />
+
+<div id="app">
+  <pev2 :plan-source="plan" plan-query="" />
+</div>
+
+<script>
+  const { createApp } = Vue
+
+  const plan = "Seq Scan on foo  (cost=0.00..155.00 rows=10000 width=4)"
+
+  const app = createApp({
+    data() {
+      return {
+        plan: plan,
+      }
+    },
+  })
+  app.component("pev2", pev2.Plan)
+  app.mount("#app")
+</script>
+```
+
+[See it live](https://stackblitz.com/edit/pev2-vanilla).
+
+### With build tools
 
 PEV2 can be integrated as a component in a web application.
 
@@ -37,20 +69,21 @@ npm install pev2
 Declare the `PEV2` component and use it:
 
 ```javascript
-import pev2 from "pev2";
+import { Plan } from "pev2"
+import "pev2/dist/style.css"
 
-new Vue({
-  el: "#app",
-  data: function () {
+export default {
+  name: "PEV2 example",
+  components: {
+    pev2: Plan,
+  },
+  data() {
     return {
       plan: plan,
       query: query,
-    };
+    }
   },
-  components: {
-    pev2: pev2,
-  },
-});
+}
 ```
 
 Then add the `PEV2` component to your template:
@@ -61,29 +94,19 @@ Then add the `PEV2` component to your template:
 </div>
 ```
 
-`PEV2` requires `Bootstrap (CSS)` and `FontAwesome` to work so don't forget to
+`PEV2` requires `Bootstrap (CSS)` to work so don't forget to
 add the following in you header (or load them with your favorite bundler).
 
 ```html
 <link
-  href="https://unpkg.com/bootstrap@4.5.0/dist/css/bootstrap.min.css"
-  rel="stylesheet"
-/>
-<link
-  href="https://unpkg.com/@fortawesome/fontawesome-free@5.13.0/css/all.css"
+  href="https://unpkg.com/bootstrap@5.3.2/dist/css/bootstrap.min.css"
   rel="stylesheet"
 />
 ```
 
-For a complete example, see [this codesandbox][codesandbox].
+[See it live](https://stackblitz.com/edit/pev2-vite).
 
-[pev]: https://github.com/AlexTatiyants/pev
-[atatiyan]: https://github.com/AlexTatiyants
-[codesandbox]: https://codesandbox.io/s/pev2-ry2dd
-[demo]: https://dalibo.github.io/pev2
-[explain.dali.bo]: https://explain.dalibo.com
-
-## Disclaimer
+# Disclaimer
 
 This project is a rewrite of the excellent [Postgres Explain Visualizer
 (pev)][pev]. Kudos go to [Alex Tatiyants][atatiyan].
@@ -93,12 +116,7 @@ abandoned since then. There was no activity at all for more than 3 years and
 counting though there are several issues open and relevant pull requests
 pending.
 
-The current project has several goals:
-
-- isolate the plan view component and its dependencies in order to use it in
-  any web app with for example the ability to load a plan without requiring
-  any copy-paste from the user,
-- make it work with recent version of JS frameworks,
-- upgrade Bootstrap to a more recent version,
-- use VueJS just for a matter of taste,
-- maintain the project to match upgrades in PostgreSQL.
+[pev]: https://github.com/AlexTatiyants/pev
+[atatiyan]: https://github.com/AlexTatiyants
+[demo]: https://dalibo.github.io/pev2
+[explain.dali.bo]: https://explain.dalibo.com

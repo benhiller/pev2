@@ -1,9 +1,9 @@
-import { PlanService } from '@/services/plan-service';
-import { IPlan } from '@/iplan';
+import { PlanService } from "@/services/plan-service"
+import type { IPlan, IPlanContent } from "@/interfaces"
 
-describe('PlanService', () => {
-  test('Workers taken into account', () => {
-    const planService = new PlanService();
+describe("PlanService", () => {
+  test("Workers taken into account", () => {
+    const planService = new PlanService()
     const source = `
  Finalize Aggregate  (cost=2734224.57..2734224.58 rows=1 width=8)
    ->  Gather  (cost=2734223.33..2734224.54 rows=12 width=8)
@@ -14,10 +14,12 @@ describe('PlanService', () => {
    Functions: 4
    Options: Inlining true, Optimization true, Expressions true, Deforming true
 (8 lignes)
-`;
-    const r: any = planService.fromSource(source);
-    const plan: IPlan = planService.createPlan('', r, '');
-    const aggregateNode = plan.content.Plan.Plans[0].Plans[0].Plans[0];
-    expect(aggregateNode['*Workers Planned By Gather']).toEqual(12);
-  });
-});
+`
+    const r = planService.fromSource(source) as IPlanContent
+    const plan: IPlan = planService.createPlan("", r, "")
+    const root = plan.content.Plan
+    const aggregateNode = root && root.Plans[0].Plans[0].Plans[0]
+    aggregateNode &&
+      expect(aggregateNode["*Workers Planned By Gather"]).toEqual(12)
+  })
+})

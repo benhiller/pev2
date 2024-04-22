@@ -1,31 +1,32 @@
-import { PlanService } from '@/services/plan-service';
-import { IPlan } from '@/iplan';
+import { PlanService } from "@/services/plan-service"
+import type { IPlan, IPlanContent } from "@/interfaces"
 
 // Example plans from this file are the results for the following commands:
 // docker run -p 5432:5432 --rm --name explain -e POSTGRES_PASSWORD=postgres -d postgres:12
 // export PGHOST=0.0.0.0 PGUSER=postgres PGPASSWORD=postgres
 // psql -XqAt -f src/services/__tests__/05-parallel.sql
 
-describe('EXPLAIN, seq scan', () => {
-  const planService = new PlanService();
+describe("EXPLAIN, seq scan", () => {
+  const planService = new PlanService()
   const source = `
 Gather Merge  (cost=648.47..749.15 rows=8624 width=8)
   Workers Planned: 2
     ->  Sort  (cost=648.44..659.22 rows=4312 width=8)
             Sort Key: two
           ->  Parallel Seq Scan on tenk1  (cost=0.00..388.12 rows=4312 width=8)
-  `;
-  const r: any = planService.fromSource(source);
-  const plan: IPlan = planService.createPlan('', r, '');
-  const seqScanNode = plan.content.Plan.Plans[0].Plans[0];
-  test('Node is parallel', () => {
-    expect(seqScanNode['Node Type']).toEqual('Seq Scan');
-    expect(seqScanNode).toHaveProperty('*Workers Planned By Gather', 2);
-  });
-});
+  `
+  const r = planService.fromSource(source) as IPlanContent
+  const plan: IPlan = planService.createPlan("", r, "")
+  const root = plan.content.Plan
+  const seqScanNode = root && root.Plans[0].Plans[0]
+  test("Node is parallel", () => {
+    seqScanNode && expect(seqScanNode["Node Type"]).toEqual("Seq Scan")
+    expect(seqScanNode).toHaveProperty("*Workers Planned By Gather", 2)
+  })
+})
 
-describe('EXPLAIN (ANALYZE), seq scan', () => {
-  const planService = new PlanService();
+describe("EXPLAIN (ANALYZE), seq scan", () => {
+  const planService = new PlanService()
   const source = `
 Gather Merge  (cost=648.47..749.15 rows=8624 width=8) (actual time=3.347..5.323 rows=10000 loops=1)
   Workers Planned: 2
@@ -38,18 +39,19 @@ Gather Merge  (cost=648.47..749.15 rows=8624 width=8) (actual time=3.347..5.323 
         ->  Parallel Seq Scan on tenk1  (cost=0.00..388.12 rows=4312 width=8) (actual time=0.013..0.726 rows=3333 loops=3)
 Planning Time: 0.157 ms
 Execution Time: 5.844 ms
-  `;
-  const r: any = planService.fromSource(source);
-  const plan: IPlan = planService.createPlan('', r, '');
-  const seqScanNode = plan.content.Plan.Plans[0].Plans[0];
-  test('Node is parallel', () => {
-    expect(seqScanNode['Node Type']).toEqual('Seq Scan');
-    expect(seqScanNode).toHaveProperty('*Workers Planned By Gather', 2);
-  });
-});
+  `
+  const r = planService.fromSource(source) as IPlanContent
+  const plan: IPlan = planService.createPlan("", r, "")
+  const root = plan.content.Plan
+  const seqScanNode = root && root.Plans[0].Plans[0]
+  test("Node is parallel", () => {
+    seqScanNode && expect(seqScanNode["Node Type"]).toEqual("Seq Scan")
+    expect(seqScanNode).toHaveProperty("*Workers Planned By Gather", 2)
+  })
+})
 
-describe('EXPLAIN (ANALYZE, VERBOSE), seq scan', () => {
-  const planService = new PlanService();
+describe("EXPLAIN (ANALYZE, VERBOSE), seq scan", () => {
+  const planService = new PlanService()
   const source = `
 Gather Merge  (cost=648.47..749.15 rows=8624 width=8) (actual time=3.377..5.461 rows=10000 loops=1)
   Output: two, four
@@ -69,18 +71,19 @@ Gather Merge  (cost=648.47..749.15 rows=8624 width=8) (actual time=3.377..5.461 
               Worker 1: actual time=0.007..0.482 rows=2755 loops=1
 Planning Time: 0.033 ms
 Execution Time: 5.941 ms
-  `;
-  const r: any = planService.fromSource(source);
-  const plan: IPlan = planService.createPlan('', r, '');
-  const seqScanNode = plan.content.Plan.Plans[0].Plans[0];
-  test('Node is parallel', () => {
-    expect(seqScanNode['Node Type']).toEqual('Seq Scan');
-    expect(seqScanNode).toHaveProperty('*Workers Planned By Gather', 2);
-  });
-});
+  `
+  const r = planService.fromSource(source) as IPlanContent
+  const plan: IPlan = planService.createPlan("", r, "")
+  const root = plan.content.Plan
+  const seqScanNode = root && root.Plans[0].Plans[0]
+  test("Node is parallel", () => {
+    seqScanNode && expect(seqScanNode["Node Type"]).toEqual("Seq Scan")
+    expect(seqScanNode).toHaveProperty("*Workers Planned By Gather", 2)
+  })
+})
 
-describe('EXPLAIN, bitmap index scan', () => {
-  const planService = new PlanService();
+describe("EXPLAIN, bitmap index scan", () => {
+  const planService = new PlanService()
   const source = `
 Finalize Aggregate  (cost=423.63..423.64 rows=1 width=8)
   ->  Gather  (cost=423.61..423.62 rows=4 width=8)
@@ -90,23 +93,26 @@ Finalize Aggregate  (cost=423.63..423.64 rows=1 width=8)
                     Recheck Cond: (hundred > 1)
                     ->  Bitmap Index Scan on tenk1_hundred  (cost=0.00..65.28 rows=3333 width=0)
                           Index Cond: (hundred > 1)
-  `;
-  const r: any = planService.fromSource(source);
-  const plan: IPlan = planService.createPlan('', r, '');
-  const partialAggregateNode = plan.content.Plan.Plans[0].Plans[0];
-  test('Node is parallel', () => {
-    expect(partialAggregateNode['Node Type']).toEqual('Partial Aggregate');
-    expect(partialAggregateNode).toHaveProperty('*Workers Planned By Gather');
-  });
-  const bitmapIndexScanNode = plan.content.Plan.Plans[0].Plans[0].Plans[0].Plans[0];
-  test('Node is parallel (not ANALYZE, not VERBOSE)', () => {
-    expect(bitmapIndexScanNode['Node Type']).toEqual('Bitmap Index Scan');
-    expect(bitmapIndexScanNode).toHaveProperty('*Workers Planned By Gather', 4);
-  });
-});
+  `
+  const r = planService.fromSource(source) as IPlanContent
+  const plan: IPlan = planService.createPlan("", r, "")
+  const root = plan.content.Plan
+  const partialAggregateNode = root && root.Plans[0].Plans[0]
+  test("Node is parallel", () => {
+    partialAggregateNode &&
+      expect(partialAggregateNode["Node Type"]).toEqual("Partial Aggregate")
+    expect(partialAggregateNode).toHaveProperty("*Workers Planned By Gather")
+  })
+  const bitmapIndexScanNode = root && root.Plans[0].Plans[0].Plans[0].Plans[0]
+  test("Node is parallel (not ANALYZE, not VERBOSE)", () => {
+    bitmapIndexScanNode &&
+      expect(bitmapIndexScanNode["Node Type"]).toEqual("Bitmap Index Scan")
+    expect(bitmapIndexScanNode).toHaveProperty("*Workers Planned By Gather", 4)
+  })
+})
 
-describe('EXPLAIN (ANALYZE), bitmap index scan', () => {
-  const planService = new PlanService();
+describe("EXPLAIN (ANALYZE), bitmap index scan", () => {
+  const planService = new PlanService()
   const source = `
 Finalize Aggregate  (cost=423.63..423.64 rows=1 width=8) (actual time=7.869..8.986 rows=1 loops=1)
   ->  Gather  (cost=423.61..423.62 rows=4 width=8) (actual time=6.201..8.973 rows=5 loops=1)
@@ -120,23 +126,25 @@ Finalize Aggregate  (cost=423.63..423.64 rows=1 width=8) (actual time=7.869..8.9
                           Index Cond: (hundred > 1)
 Planning Time: 0.297 ms
 Execution Time: 9.025 ms
-  `;
-  const r: any = planService.fromSource(source);
-  const plan: IPlan = planService.createPlan('', r, '');
-  const partialAggregateNode = plan.content.Plan.Plans[0].Plans[0];
-  test('Node is parallel', () => {
-    expect(partialAggregateNode['Node Type']).toEqual('Partial Aggregate');
-    expect(partialAggregateNode).toHaveProperty('*Workers Planned By Gather');
-  });
-  const bitmapIndexScanNode = plan.content.Plan.Plans[0].Plans[0].Plans[0].Plans[0];
-  test('Node isn\'t parallel', () => {
-    expect(bitmapIndexScanNode['Node Type']).toEqual('Bitmap Index Scan');
-    expect(bitmapIndexScanNode).not.toHaveProperty('*Workers Planned By Gather');
-  });
-});
+  `
+  const r = planService.fromSource(source) as IPlanContent
+  const plan: IPlan = planService.createPlan("", r, "")
+  const root = plan.content.Plan
+  const partialAggregateNode = root && root.Plans[0].Plans[0]
+  test("Node is parallel", () => {
+    partialAggregateNode &&
+      expect(partialAggregateNode["Node Type"]).toEqual("Partial Aggregate")
+    expect(partialAggregateNode).toHaveProperty("*Workers Planned By Gather")
+  })
+  const bitmapIndexScanNode = root && root.Plans[0].Plans[0].Plans[0].Plans[0]
+  test("Node isn't parallel", () => {
+    bitmapIndexScanNode &&
+      expect(bitmapIndexScanNode["Node Type"]).toEqual("Bitmap Index Scan")
+  })
+})
 
-describe('EXPLAIN (VERBOSE), bitmap index scan', () => {
-  const planService = new PlanService();
+describe("EXPLAIN (VERBOSE), bitmap index scan", () => {
+  const planService = new PlanService()
   const source = `
 Finalize Aggregate  (cost=423.63..423.64 rows=1 width=8)
   Output: count(*)
@@ -149,23 +157,26 @@ Finalize Aggregate  (cost=423.63..423.64 rows=1 width=8)
                     Recheck Cond: (tenk1.hundred > 1)
                     ->  Bitmap Index Scan on tenk1_hundred  (cost=0.00..65.28 rows=3333 width=0)
                           Index Cond: (tenk1.hundred > 1)
-  `;
-  const r: any = planService.fromSource(source);
-  const plan: IPlan = planService.createPlan('', r, '');
-  const partialAggregateNode = plan.content.Plan.Plans[0].Plans[0];
-  test('Node is parallel', () => {
-    expect(partialAggregateNode['Node Type']).toEqual('Partial Aggregate');
-    expect(partialAggregateNode).toHaveProperty('*Workers Planned By Gather');
-  });
-  const bitmapIndexScanNode = plan.content.Plan.Plans[0].Plans[0].Plans[0].Plans[0];
-  test('Node isn\'t parallel', () => {
-    expect(bitmapIndexScanNode['Node Type']).toEqual('Bitmap Index Scan');
-    expect(bitmapIndexScanNode).toHaveProperty('*Workers Planned By Gather', 4);
-  });
-});
+  `
+  const r = planService.fromSource(source) as IPlanContent
+  const plan: IPlan = planService.createPlan("", r, "")
+  const root = plan.content.Plan
+  const partialAggregateNode = root && root.Plans[0].Plans[0]
+  test("Node is parallel", () => {
+    partialAggregateNode &&
+      expect(partialAggregateNode["Node Type"]).toEqual("Partial Aggregate")
+    expect(partialAggregateNode).toHaveProperty("*Workers Planned By Gather")
+  })
+  const bitmapIndexScanNode = root && root.Plans[0].Plans[0].Plans[0].Plans[0]
+  test("Node isn't parallel", () => {
+    bitmapIndexScanNode &&
+      expect(bitmapIndexScanNode["Node Type"]).toEqual("Bitmap Index Scan")
+    expect(bitmapIndexScanNode).toHaveProperty("*Workers Planned By Gather", 4)
+  })
+})
 
-describe('EXPLAIN (ANALYZE, VERBOSE), bitmap index scan', () => {
-  const planService = new PlanService();
+describe("EXPLAIN (ANALYZE, VERBOSE), bitmap index scan", () => {
+  const planService = new PlanService()
   const source = `
 Finalize Aggregate  (cost=423.63..423.64 rows=1 width=8) (actual time=4.508..5.621 rows=1 loops=1)
   Output: count(*)
@@ -190,17 +201,19 @@ Finalize Aggregate  (cost=423.63..423.64 rows=1 width=8) (actual time=4.508..5.6
                           Index Cond: (tenk1.hundred > 1)
 Planning Time: 0.057 ms
 Execution Time: 5.646 ms
-  `;
-  const r: any = planService.fromSource(source);
-  const plan: IPlan = planService.createPlan('', r, '');
-  const partialAggregateNode = plan.content.Plan.Plans[0].Plans[0];
-  test('Node is parallel', () => {
-    expect(partialAggregateNode['Node Type']).toEqual('Partial Aggregate');
-    expect(partialAggregateNode).toHaveProperty('*Workers Planned By Gather');
-  });
-  const bitmapIndexScanNode = plan.content.Plan.Plans[0].Plans[0].Plans[0].Plans[0];
-  test('Node isn\'t parallel', () => {
-    expect(bitmapIndexScanNode['Node Type']).toEqual('Bitmap Index Scan');
-    expect(bitmapIndexScanNode).not.toHaveProperty('*Workers Planned By Gather');
-  });
-});
+  `
+  const r = planService.fromSource(source) as IPlanContent
+  const plan: IPlan = planService.createPlan("", r, "")
+  const root = plan.content.Plan
+  const partialAggregateNode = root && root.Plans[0].Plans[0]
+  test("Node is parallel", () => {
+    partialAggregateNode &&
+      expect(partialAggregateNode["Node Type"]).toEqual("Partial Aggregate")
+    expect(partialAggregateNode).toHaveProperty("*Workers Planned By Gather")
+  })
+  const bitmapIndexScanNode = root && root.Plans[0].Plans[0].Plans[0].Plans[0]
+  test("Node isn't parallel", () => {
+    bitmapIndexScanNode &&
+      expect(bitmapIndexScanNode["Node Type"]).toEqual("Bitmap Index Scan")
+  })
+})

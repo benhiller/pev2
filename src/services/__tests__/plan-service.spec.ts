@@ -1,8 +1,10 @@
-import { PlanService } from '@/services/plan-service';
+import { PlanService } from "@/services/plan-service"
+import type { IPlan, IPlanContent } from "@/interfaces"
+import { findNodeById } from "@/services/help-service"
 
-describe('PlanService', () => {
-  test('can parse plan in json format', () => {
-    const planService = new PlanService();
+describe("PlanService", () => {
+  test("can parse plan in json format", () => {
+    const planService = new PlanService()
     const source = `
 [
   {
@@ -17,13 +19,13 @@ describe('PlanService', () => {
       "Plan Width": 36
     }
   }
-]`;
-    const r: any = planService.fromSource(source);
-    expect(r.Plan['Plan Rows']).toEqual(1270);
-  });
+]`
+    const r = planService.fromSource(source) as IPlanContent
+    expect(r.Plan?.["Plan Rows"]).toEqual(1270)
+  })
 
-  test('can parse plan in json format 2', () => {
-    const planService = new PlanService();
+  test("can parse plan in json format 2", () => {
+    const planService = new PlanService()
     const source = `
 {
   "Plan": {
@@ -36,13 +38,13 @@ describe('PlanService', () => {
     "Plan Rows": 1270,
     "Plan Width": 36
   }
-}`;
-    const r: any = planService.fromSource(source);
-    expect(r.Plan['Plan Rows']).toEqual(1270);
-  });
+}`
+    const r = planService.fromSource(source) as IPlanContent
+    expect(r.Plan?.["Plan Rows"]).toEqual(1270)
+  })
 
-  test('can parse plan in json format with extra text', () => {
-    const planService = new PlanService();
+  test("can parse plan in json format with extra text", () => {
+    const planService = new PlanService()
     const source = `
            QUERY PLAN
 ---------------------------------
@@ -60,25 +62,25 @@ describe('PlanService', () => {
      }                          +
    }                            +
  ]
-(1 row)`;
-    const r: any = planService.fromSource(source);
-  });
+(1 row)`
+    planService.fromSource(source)
+  })
 
-  test('can parse plan with extra text', () => {
-    const planService = new PlanService();
-    const planText = `
+  test("can parse plan with extra text", () => {
+    const planService = new PlanService()
+    const source = `
                   QUERY PLAN
 -----------------------------------------------------------
  Seq Scan on tenk1  (cost=0.00..333.00 rows=10000 width=148)
-(1 row)`;
-    const r: any = planService.fromSource(planText);
-    expect(r.Plan['Plan Rows']).toEqual(10000);
-  });
+(1 row)`
+    const r = planService.fromSource(source) as IPlanContent
+    expect(r.Plan?.["Plan Rows"]).toEqual(10000)
+  })
 
-  test('creates plan from text', () => {
-    const planService = new PlanService();
+  test("creates plan from text", () => {
+    const planService = new PlanService()
     // tslint:disable:max-line-length
-    const planText = `
+    const source = `
 Nested Loop Left Join  (cost=11.95..28.52 rows=5 width=157) (actual time=0.010..0.010 rows=0 loops=1)
   Output: rel_users_exams.user_username, rel_users_exams.exam_id, rel_users_exams.started_at, rel_users_exams.finished_at, exam_1.id, exam_1.title, exam_1.date_from, exam_1.date_to, exam_1.created, exam_1.created_by_, exam_1.duration, exam_1.success_threshold, exam_1.published
   Inner Unique: true
@@ -97,17 +99,17 @@ Nested Loop Left Join  (cost=11.95..28.52 rows=5 width=157) (actual time=0.010..
               Output: exam_1.id, exam_1.title, exam_1.date_from, exam_1.date_to, exam_1.created, exam_1.created_by_, exam_1.duration, exam_1.success_threshold, exam_1.published
               Index Cond: (exam_1.id = 1)
 Planning Time: 1.110 ms
-Execution Time: 0.170 ms`;
+Execution Time: 0.170 ms`
     // tslint:enable:max-line-length
-    const r: any = planService.fromSource(planText);
-    expect(r.Plan['Plan Rows']).toEqual(5);
-    expect(r['Execution Time']).toEqual(0.17);
-  });
+    const r = planService.fromSource(source) as IPlanContent
+    expect(r.Plan?.["Plan Rows"]).toEqual(5)
+    expect(r["Execution Time"]).toEqual(0.17)
+  })
 
-  test('creates plan from text', () => {
-    const planService = new PlanService();
+  test("creates plan from text", () => {
+    const planService = new PlanService()
     // tslint:disable:max-line-length
-    const planText = `
+    const source = `
 Sort  (cost=55235.15..55247.04 rows=4758 width=1128) (actual time=132.733..133.642 rows=22577 loops=1)
 
   Sort Key: (COALESCE(t_energy.te_source_file, t_quality.tq_source_file)), (COALESCE(t_energy.te_meter_id, t_quality.tq_meter_id)), (COALESCE(t_energy.te_frame_date, t_quality.tq_frame_date))
@@ -174,26 +176,26 @@ Sort  (cost=55235.15..55247.04 rows=4758 width=1128) (actual time=132.733..133.6
 
               ->  CTE Scan on t_energy  (cost=0.00..95.16 rows=4758 width=496) (actual time=30.824..44.152 rows=12844 loops=1)
 Planning time: 2.040 ms
-Execution time: 136.448 ms`;
+Execution time: 136.448 ms`
     // tslint:enable:max-line-length
-    const r: any = planService.fromSource(planText);
-    expect(r['Execution Time']).toEqual(136.448);
-  });
+    const r = planService.fromSource(source) as IPlanContent
+    expect(r["Execution Time"]).toEqual(136.448)
+  })
 
-  test('can parse plan with subplan', () => {
-    const planService = new PlanService();
+  test("can parse plan with subplan", () => {
+    const planService = new PlanService()
     const source = `
 Result  (cost=0.31..0.32 rows=1 width=4)
   InitPlan 1 (returns $0)
     ->  Limit  (cost=0.28..0.31 rows=1 width=4)
           ->  Index Only Scan Backward using pg_proc_oid_index on pg_proc  (cost=0.28..91.84 rows=2946 width=4)
-                Index Cond: (oid IS NOT NULL)`;
-    const r: any = planService.fromSource(source);
-    expect(r.Plan.Plans[0]['Parent Relationship']).toEqual('InitPlan');
-  });
+                Index Cond: (oid IS NOT NULL)`
+    const r = planService.fromSource(source) as IPlanContent
+    expect(r.Plan?.Plans?.[0]["Parent Relationship"]).toEqual("InitPlan")
+  })
 
-  test('can parse plan with CTE', () => {
-    const planService = new PlanService();
+  test("can parse plan with CTE", () => {
+    const planService = new PlanService()
     const source = `
                             QUERY PLAN
 ------------------------------------------------------------------
@@ -203,14 +205,14 @@ Result  (cost=0.31..0.32 rows=1 width=4)
            Filter: (num_service = 4)
    ->  CTE Scan on e  (cost=0.00..0.25 rows=4 width=4)
          Filter: (date_embauche < '2006-01-01'::date)
-(6 rows)`;
-    const r: any = planService.fromSource(source);
-    expect(r.Plan.Plans[0]['Parent Relationship']).toEqual('InitPlan');
-    expect(r.Plan.Plans[0]['Subplan Name']).toEqual('CTE e');
-  });
+(6 rows)`
+    const r = planService.fromSource(source) as IPlanContent
+    expect(r.Plan?.Plans[0]["Parent Relationship"]).toEqual("InitPlan")
+    expect(r.Plan?.Plans[0]["Subplan Name"]).toEqual("CTE e")
+  })
 
-  test('correctly parses buffers', () => {
-    const planService = new PlanService();
+  test("correctly parses buffers", () => {
+    const planService = new PlanService()
     const source = `
  Sort  (cost=1892901.51..1917901.71 rows=10000080 width=37) (actual time=4083.481..5153.029 rows=10000000 loops=1)
    Sort Key: c1
@@ -220,18 +222,18 @@ Result  (cost=0.31..0.32 rows=1 width=4)
          Buffers: shared hit=16230 read=67104
  Planning Time: 0.104 ms
  Execution Time: 5581.481 ms
-(8 rows)`;
-    const r: any = planService.fromSource(source);
-    expect(r.Plan['Shared Hit Blocks']).toEqual(16230);
-    expect(r.Plan['Shared Read Blocks']).toEqual(67104);
-    expect(r.Plan['Temp Read Blocks']).toEqual(173492);
-    expect(r.Plan['Temp Written Blocks']).toEqual(173750);
-    expect(r.Plan.Plans[0]['Shared Hit Blocks']).toEqual(16230);
-    expect(r.Plan.Plans[0]['Shared Read Blocks']).toEqual(67104);
-  });
+(8 rows)`
+    const r = planService.fromSource(source) as IPlanContent
+    expect(r.Plan?.["Shared Hit Blocks"]).toEqual(16230)
+    expect(r.Plan?.["Shared Read Blocks"]).toEqual(67104)
+    expect(r.Plan?.["Temp Read Blocks"]).toEqual(173492)
+    expect(r.Plan?.["Temp Written Blocks"]).toEqual(173750)
+    expect(r.Plan?.Plans[0]["Shared Hit Blocks"]).toEqual(16230)
+    expect(r.Plan?.Plans[0]["Shared Read Blocks"]).toEqual(67104)
+  })
 
-  test('doesn\'t parse delete target tables as nodes', () => {
-    const planService = new PlanService();
+  test("doesn't parse delete target tables as nodes", () => {
+    const planService = new PlanService()
     const source = `
 Delete on stock  (cost=1748.14..26203.41 rows=1159930 width=12) (actual time=19.228..19.228 rows=0 loops=1)
   Delete on stock_2001
@@ -250,8 +252,19 @@ Delete on stock  (cost=1748.14..26203.41 rows=1159930 width=12) (actual time=19.
         Merge Cond: (tannee.annee = stock_2002.annee)
 Planning Time: 0.550 ms
 Execution Time: 19.475 ms
-`;
-    const r: any = planService.fromSource(source);
-    expect(r.Plan.Plans[1]['Node Type']).toBe('Merge Join');
-  });
-});
+`
+    const r = planService.fromSource(source) as IPlanContent
+    expect(r.Plan?.Plans[1]["Node Type"]).toBe("Merge Join")
+  })
+
+  test("planned rows (revised) is correct", () => {
+    const planService = new PlanService()
+    const source = `
+Seq Scan on foo  (cost=0.00..18334.00 rows=1000000 width=37)
+`
+    const r = planService.fromSource(source) as IPlanContent
+    const plan: IPlan = planService.createPlan("", r, "")
+    const seqscan = findNodeById(plan, 1)
+    expect(seqscan?.["*Plan Rows Revised"]).toBe(1000000)
+  })
+})

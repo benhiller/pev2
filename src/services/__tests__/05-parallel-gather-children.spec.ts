@@ -1,13 +1,13 @@
-import { PlanService } from '@/services/plan-service';
-import { IPlan } from '@/iplan';
+import { PlanService } from "@/services/plan-service"
+import type { IPlan, IPlanContent } from "@/interfaces"
 
 // In this plan, we have a Partial GroupAggregate which doesn't have
 // any information on workers nor is parallel aware
 // It must be considered as having workers though ie. that its loops
 // are not taken into account in duration computation
 
-describe('PlanService', () => {
-  const planService = new PlanService();
+describe("PlanService", () => {
+  const planService = new PlanService()
   // tslint:disable:max-line-length
   const source = `
 Limit  (cost=220725.07..220759.59 rows=1 width=27) (actual time=1621.743..1626.219 rows=1 loops=1)
@@ -33,12 +33,15 @@ Limit  (cost=220725.07..220759.59 rows=1 width=27) (actual time=1621.743..1626.2
                                             Rows Removed by Filter: 1989996
 Planning Time: 3.634 ms
 Execution Time: 1626.725 ms
-`;
-  const r: any = planService.fromSource(source);
-  const plan: IPlan = planService.createPlan('', r, '');
-  it('doesn\'t not multiply by number of loops', () => {
-    const aggregateNode = plan.content.Plan.Plans[0].Plans[0].Plans[0];
-    expect(1.79 - aggregateNode['*Duration (exclusive)'] < 0.1).toBeTruthy();
-  });
-});
-
+`
+  const r = planService.fromSource(source) as IPlanContent
+  const plan: IPlan = planService.createPlan("", r, "")
+  const root = plan.content.Plan
+  it("doesn't not multiply by number of loops", () => {
+    const aggregateNode = root && root.Plans[0].Plans[0].Plans[0]
+    aggregateNode &&
+      expect(
+        1.79 - (aggregateNode["*Duration (exclusive)"] as number) < 0.01
+      ).toBeTruthy()
+  })
+})

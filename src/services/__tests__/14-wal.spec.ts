@@ -1,8 +1,9 @@
-import { PlanService } from '@/services/plan-service';
+import { PlanService } from "@/services/plan-service"
+import type { IPlanContent } from "@/interfaces"
 
-describe('PlanService', () => {
-  test('Parses WAL info', () => {
-    const planService = new PlanService();
+describe("PlanService", () => {
+  test("Parses WAL info", () => {
+    const planService = new PlanService()
 
     // tslint:disable:max-line-length
     const source = `
@@ -28,16 +29,16 @@ explain (analyze, buffers, wal) with x1 as (update titi set i=i+1 returning i)  
  Planning Time: 0.098 ms
  Execution Time: 11.797 ms
 (16 rows)
-`;
+`
 
-    const plan: any = planService.fromText(source);
-    expect(plan.Plan['WAL Records']).toEqual(20);
-    expect(plan.Plan['WAL Bytes']).toEqual(1320);
-    expect(plan.Plan['WAL FPI']).toEqual(0);
-  });
+    const plan = planService.fromSource(source) as IPlanContent
+    expect(plan?.Plan?.["WAL Records"]).toEqual(20)
+    expect(plan?.Plan?.["WAL Bytes"]).toEqual(1320)
+    expect(plan?.Plan?.["WAL FPI"]).toEqual(0)
+  })
 
-  test('Parses WAL info', () => {
-    const planService = new PlanService();
+  test("Parses WAL info", () => {
+    const planService = new PlanService()
 
     // tslint:disable:max-line-length
     const source = `
@@ -60,11 +61,11 @@ Temps : 1,695 ms
    Timing: Generation 0.153 ms, Inlining 0.000 ms, Optimization 0.068 ms, Emission 0.574 ms, Total 0.795 ms
  Execution Time: 11560.132 ms
 (11 lignes)
-`;
+`
 
-    const plan: any = planService.fromText(source);
-    expect(plan.Plan['WAL Records']).toEqual(10000000);
-    expect(plan.Plan['WAL Bytes']).toEqual(590001027);
-    expect(plan.Plan['WAL FPI']).toEqual(1);
-  });
-});
+    const plan = planService.fromSource(source) as IPlanContent
+    expect(plan?.Plan?.["WAL Records"]).toEqual(10000000)
+    expect(plan?.Plan?.["WAL Bytes"]).toEqual(590001027)
+    expect(plan?.Plan?.["WAL FPI"]).toEqual(1)
+  })
+})

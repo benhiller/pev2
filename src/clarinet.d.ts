@@ -1,1 +1,1 @@
-declare module 'clarinet';
+declare module "clarinet"

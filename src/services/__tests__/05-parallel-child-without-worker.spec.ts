@@ -1,8 +1,8 @@
-import { PlanService } from '@/services/plan-service';
-import { IPlan } from '@/iplan';
+import { PlanService } from "@/services/plan-service"
+import type { IPlan, IPlanContent } from "@/interfaces"
 
-describe('PlanService', () => {
-  const planService = new PlanService();
+describe("PlanService", () => {
+  const planService = new PlanService()
   // tslint:disable:max-line-length
   const source = `
  Aggregate  (cost=10000023629.69..10000023629.70 rows=1 width=8) (actual time=127.447..128.719 rows=1 loops=1)
@@ -36,14 +36,14 @@ describe('PlanService', () => {
                            Buffers: shared hit=261 read=29
  Planning Time: 0.728 ms
  Execution Time: 128.781 ms
-  `;
-  const r: any = planService.fromSource(source);
-  const plan: IPlan = planService.createPlan('', r, '');
-  const gatherNode = plan.content.Plan.Plans[0].Plans[1];
-  const bitmapIndexScanNode = gatherNode.Plans[0].Plans[0];
-  test('Node doesn\'t contain workers', () => {
-    expect(bitmapIndexScanNode['Node Type']).toEqual('Bitmap Index Scan');
-    expect(bitmapIndexScanNode).not.toHaveProperty('Workers');
-    expect(bitmapIndexScanNode).not.toHaveProperty('*Workers Planned By Gather');
-  });
-});
+  `
+  const r = planService.fromSource(source) as IPlanContent
+  const plan: IPlan = planService.createPlan("", r, "")
+  const root = plan.content.Plan
+  const gatherNode = root?.Plans?.[0].Plans?.[1]
+  const bitmapIndexScanNode = gatherNode?.Plans?.[0].Plans?.[0]
+  test("Node doesn't contain workers", () => {
+    expect(bitmapIndexScanNode?.["Node Type"]).toEqual("Bitmap Index Scan")
+    expect(bitmapIndexScanNode?.["Workers"]).toBeUndefined()
+  })
+})

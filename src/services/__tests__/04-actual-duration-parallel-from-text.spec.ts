@@ -1,8 +1,8 @@
-import { PlanService } from '@/services/plan-service';
-import { IPlan } from '@/iplan';
+import { PlanService } from "@/services/plan-service"
+import type { IPlan, IPlanContent } from "@/interfaces"
 
-describe('PlanService', () => {
-  const planService = new PlanService();
+describe("PlanService", () => {
+  const planService = new PlanService()
   // tslint:disable:max-line-length
   const source = `
  Gather Merge  (cost=735306.27..1707599.95 rows=8333364 width=17) (actual time=1560.468..3749.583 rows=10000000 loops=1)
@@ -24,12 +24,13 @@ describe('PlanService', () => {
  Planning Time: 0.180 ms
  Execution Time: 4166.867 ms
 (18 rows)
-`;
-  const r: any = planService.fromSource(source);
-  const plan: IPlan = planService.createPlan('', r, '');
-  it('correctly parses workers', () => {
-    expect(plan.content.Plan.Plans[0].Workers.length).toEqual(2);
-    expect(plan.content.Plan.Plans[0].Workers[0]['Actual Startup Time']).toEqual(1431.136);
-    expect(plan.content.Plan.Plans[0].Workers[0]['Sort Method']).toBeDefined();
-  });
-});
+`
+  const r = planService.fromSource(source) as IPlanContent
+  const plan: IPlan = planService.createPlan("", r, "")
+  it("correctly parses workers", () => {
+    const root = plan.content.Plan
+    expect(root?.Plans[0].Workers?.length).toEqual(2)
+    expect(root?.Plans[0].Workers?.[0]["Actual Startup Time"]).toEqual(1431.136)
+    expect(root?.Plans[0].Workers?.[0]["Sort Method"]).toBeDefined()
+  })
+})

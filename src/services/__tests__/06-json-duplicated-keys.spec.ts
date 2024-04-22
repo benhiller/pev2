@@ -1,8 +1,9 @@
-import { PlanService } from '@/services/plan-service';
+import { PlanService } from "@/services/plan-service"
+import type { IPlanContent } from "@/interfaces"
 
-describe('PlanService', () => {
-  test('correctly handles duplicated keys in JSON', () => {
-    const planService = new PlanService();
+describe("PlanService", () => {
+  test("correctly handles duplicated keys in JSON", () => {
+    const planService = new PlanService()
     const source = `
 [
   {
@@ -40,10 +41,11 @@ describe('PlanService', () => {
       "Plan Width": 36
     }
   }
-]`;
-    const json: any = planService.parseJson(source);
-    expect(json.Plan.Workers.length).toEqual(2);
-    expect(json.Plan.Workers[0]['Sort Method']).toEqual('external merge');
-    expect(json.Plan.Workers[0]['Actual Startup Time']).toEqual(1487.846);
-  });
-});
+]`
+    const json = planService.parseJson(source) as unknown as IPlanContent
+    const workers = json?.Plan?.Workers
+    workers && expect(workers.length).toEqual(2)
+    expect(workers?.[0]["Sort Method"]).toEqual("external merge")
+    expect(workers?.[0]["Actual Startup Time"]).toEqual(1487.846)
+  })
+})
